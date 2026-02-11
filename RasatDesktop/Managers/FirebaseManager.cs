@@ -47,35 +47,67 @@ namespace _10OcakRASAT.Managers
         {
             try
             {
-                // JSON dosyasının yolu
-                string jsonPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "firebase-credentials.json");
+                string jsonPath = FindFirebaseCredentialsFile();
 
-                // Debug ortamı kontrolü
-                if (!File.Exists(jsonPath))
-                {
-                    string projectRoot = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"..\..\.."));
-                    string checkPath = Path.Combine(projectRoot, "firebase-credentials.json");
-                    
-                    if (File.Exists(checkPath))
-                    {
-                        jsonPath = checkPath;
-                    }
-                }
-
-                if (File.Exists(jsonPath))
+                if (!string.IsNullOrEmpty(jsonPath) && File.Exists(jsonPath))
                 {
                     using (var stream = new FileStream(jsonPath, FileMode.Open, FileAccess.Read))
                     {
                         _credential = GoogleCredential.FromStream(stream)
                             .CreateScoped("https://www.googleapis.com/auth/userinfo.email", "https://www.googleapis.com/auth/firebase.database");
                     }
+                    System.Diagnostics.Debug.WriteLine($"Firebase credentials loaded from: {jsonPath}");
+                }
+                else
+                {
+                    System.Diagnostics.Debug.WriteLine("Firebase credentials file not found. Application will run without Firebase integration.");
                 }
             }
             catch (Exception ex)
             {
-                // Sessizce yut veya logla
                 System.Diagnostics.Debug.WriteLine($"Firebase Init Error: {ex.Message}");
             }
+        }
+
+        /// <summary>
+        /// Firebase credentials dosyasını birden fazla konumda arar
+        /// </summary>
+        private string FindFirebaseCredentialsFile()
+        {
+            const string fileName = "firebase-credentials.json";
+            
+            // Arama yapılacak konumlar (öncelik sırasına göre)
+            var searchPaths = new[]
+            {
+                // 1. .exe dosyasının bulunduğu klasör
+                Path.Combine(AppDomain.CurrentDomain.BaseDirectory, fileName),
+                
+                // 2. .exe dosyasının yanında RasatDesktop klasörü
+                Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "RasatDesktop", fileName),
+                
+                // 3. Proje klasörü (development için)
+                Path.Combine(Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"..\..\..")), fileName),
+                
+                // 4. Proje RasatDesktop klasörü (development için)
+                Path.Combine(Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"..\..\..")), "RasatDesktop", fileName),
+                
+                // 5. Kullanıcının Documents klasörü
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "RasatGCS", fileName),
+                
+                // 6. Kullanıcının AppData klasörü
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "RasatGCS", fileName)
+            };
+
+            // İlk bulunan dosyayı döndür
+            foreach (var path in searchPaths)
+            {
+                if (File.Exists(path))
+                {
+                    return path;
+                }
+            }
+
+            return string.Empty;
         }
 
         private async Task<string> GetAccessTokenAsync()

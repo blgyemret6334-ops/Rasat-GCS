@@ -16,7 +16,40 @@ cd RasatDesktop
 copy firebase-credentials.json.template firebase-credentials.json
 ```
 
-### 2. Firebase Bilgilerinizi Alma
+### 2. Firebase Credentials Dosyasını Yerleştirme
+
+Uygulama, `firebase-credentials.json` dosyasını **aşağıdaki konumlardan birinde** arar (öncelik sırasına göre):
+
+#### Seçenek 1: .exe Dosyasının Yanında (ÖNERİLEN)
+```
+RasatDesktop.exe
+firebase-credentials.json  ← Buraya koyun
+```
+**Avantaj:** En basit yöntem, exe dosyasını taşıdığınızda credentials da birlikte gider.
+
+#### Seçenek 2: RasatDesktop Alt Klasörü
+```
+RasatDesktop.exe
+RasatDesktop/
+  └── firebase-credentials.json  ← Buraya koyun
+```
+**Avantaj:** Daha düzenli klasör yapısı.
+
+#### Seçenek 3: Documents Klasörü
+```
+C:\Users\[KullanıcıAdı]\Documents\RasatGCS\firebase-credentials.json
+```
+**Avantaj:** Merkezi konum, birden fazla uygulama kopyası aynı dosyayı kullanabilir.
+
+#### Seçenek 4: AppData Klasörü
+```
+C:\Users\[KullanıcıAdı]\AppData\Roaming\RasatGCS\firebase-credentials.json
+```
+**Avantaj:** Windows standart uygulama veri konumu.
+
+**Not:** Uygulama yukarıdaki konumları sırayla kontrol eder ve **ilk bulduğu dosyayı** kullanır.
+
+### 3. Firebase Bilgilerinizi Alma
 
 Firebase kimlik bilgilerinizi almak için:
 
@@ -26,7 +59,7 @@ Firebase kimlik bilgilerinizi almak için:
 4. **Generate New Private Key** butonuna tıklayın
 5. İndirilen JSON dosyasının içeriğini `firebase-credentials.json` dosyasına yapıştırın
 
-### 3. Güvenlik Uyarısı
+### 4. Güvenlik Uyarısı
 
 ⚠️ **ÖNEMLİ:** `firebase-credentials.json` dosyası hassas bilgiler içerir!
 
@@ -34,7 +67,7 @@ Firebase kimlik bilgilerinizi almak için:
 - Bu dosyayı **asla** başkalarıyla paylaşmayın
 - Bu dosya `.gitignore` içinde listelenmiştir ve Git tarafından göz ardı edilecektir
 
-### 4. Doğrulama
+### 5. Doğrulama
 
 Dosyanızın doğru formatta olduğunu kontrol edin:
 
