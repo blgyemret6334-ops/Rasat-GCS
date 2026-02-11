@@ -2,7 +2,7 @@
 
 public class GeneratorTData
 {
-    // Simulation state variables
+    // Simulation değişkenleri
     private int _packetCounter;
     private double _currentAltitude;
     private double _elapsedTime; // Geçen süre (saniye)
